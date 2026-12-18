@@ -1,0 +1,89 @@
+{
+ "witness": "v0.6",
+ "total": 267,
+ "killed": 267,
+ "clean": true,
+ "files": {
+  "src/ground.mjs": {
+   "total": 23,
+   "killed": 23,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/embed.mjs": {
+   "total": 16,
+   "killed": 16,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/squeeze.mjs": {
+   "total": 24,
+   "killed": 24,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/template.mjs": {
+   "total": 53,
+   "killed": 53,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/quiz.mjs": {
+   "total": 35,
+   "killed": 35,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/store.mjs": {
+   "total": 19,
+   "killed": 19,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/kbundle.mjs": {
+   "total": 20,
+   "killed": 20,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/ladder.mjs": {
+   "total": 17,
+   "killed": 17,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/mesh.mjs": {
+   "total": 20,
+   "killed": 20,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/measure.mjs": {
+   "total": 9,
+   "killed": 9,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/claims.mjs": {
+   "total": 28,
+   "killed": 28,
+   "ignored": 0,
+   "clean": true
+  },
+  "genome/cell.mjs": {
+   "total": 3,
+   "killed": 3,
+   "ignored": 0,
+   "clean": true
+  }
+ },
+ "nothingToMutate": {
+  "genome/io.mjs, judge.mjs, lane.mjs, health.mjs, tombstone.mjs": "the estate genome's hook template, byte for byte; gated in estate-genome",
+  "vendor/house/**": "the house kit and its ship gate, byte for byte; gated in house-standard",
+  "vendor/light/**": "LIGHT (pinned by SHA-256 in vendor/light/SOURCE.json, held by test/light.test.mjs): the codec is gated in konomi-tongue",
+  "vendor/organs/**": "the weave's organs, byte for byte: pinned by SHA-256 in vendor/organs/SOURCE.json and held by test/organs.test.mjs; each is mutation-gated in its own repository",
+  "vendor/faces/**": "the twelve-faces cut and its search, byte for byte: pinned in vendor/faces/SOURCE.json and held by test/vendor.test.mjs; gated in twelve-faces",
+  "src/bundle.mjs, codec.mjs, memory.mjs, mind.mjs, peer.mjs, plan.mjs, text.mjs, tiny.mjs": "the weave's kernels as sealed on its main branch, byte for byte: pinned in vendor/weave-SOURCE.json and held by test/vendor.test.mjs; gated in the-weave (231 mutants, 202 killed, 29 reviewed-equivalent), their own tests carried here",
+  "page/app.js, page/worker.js, page/runner-tail.mjs, scripts/*.mjs": "the page glue (drawing, the worker's message plumbing, the command line, the build and the sealed run): not kernels; the page test builds the page and holds it to the house standard"
+ }
+}

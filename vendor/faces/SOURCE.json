@@ -1,0 +1,16 @@
+{
+ "repo": "sjgant80-hub/twelve-faces",
+ "commit": "9297c1ace38b47921c7081d61783002dcc43f471",
+ "live": "https://sjgant80-hub.github.io/twelve-faces/",
+ "note": "LIGHT's twelve-faces cut (Thomas Frumkin's Konomi frame): a 768-number vector into 12 bytes by product quantization, and the search that reads the codes without decoding them. Vendored byte for byte; gated in twelve-faces.",
+ "files": {
+  "vendor/faces/pq.mjs": {
+   "sha256": "cc2914206706de3eb6d98e4e318c3344b8af94da067c24b35fb04c7b8730e62c",
+   "bytes": 6106
+  },
+  "vendor/faces/search.mjs": {
+   "sha256": "62fa8b6b46b258ff5436d6ac3f019b886a7723e9fd15c381e123cc623680c66c",
+   "bytes": 3844
+  }
+ }
+}

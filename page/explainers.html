@@ -1,0 +1,131 @@
+<details class="honest wide reveal" id="start" open><summary>Start here: how to use it, step by step</summary><div class="in">
+  <ol class="steps-list">
+    <li><b>Give it notes.</b> Paste text or drop files. Put a heading line (<code>### Billing</code>) before each topic. A file with no heading becomes one topic named after the file. You need at least two topics and 32 notes.</li>
+    <li><b>Press Build the mind.</b> It holds a quarter of your notes back to test itself, reads the rest (the memory rewrites its own weights as it reads), lets the planner practise, then writes the phone and the tiny-node mind as files, reads each file back, and measures it on your notes.</li>
+    <li><b>Slide the ladder.</b> Laptop, phone, tiny CPU node, mesh. Each rung shows its real bytes, layer by layer, and its quality on your notes next to the laptop's.</li>
+    <li><b>Ask.</b> Type a few words you remember. It answers with a sentence of your note, word for word, or says it does not have it. The route line shows the answer record in bytes.</li>
+    <li><b>Export.</b> One file for the rung you chose. Load it later in this page, or run it with the offline runner: <code>node mesh-runner.mjs mind-node.kmind --ask "a few words"</code>.</li>
+  </ol>
+  <p>The sample notes are public-domain books, so you can try it before you trust it with your own.</p>
+</div></details>
+
+<details class="honest wide reveal" id="compression"><summary>The compression engine, layer by layer, measured on the sealed books</summary><div class="in">
+  <p>Every layer of the mind has its own cut. The sizes are the lengths of the sections in the real file, not estimates. The sealed run is on eight public-domain books that no model was trained on.</p>
+  <div id="layerTable" data-bind="layerTable">Sealing now.</div>
+  <ul class="plain">
+    <li><b>Memory weights, state, planner.</b> Thomas Frumkin's FemtoLLM keeps a model as 8-bit integers with a scale, which is what lets a whole model sit in 4 MB on a CPU. Every table of numbers is cut into blocks of 64, each with one scale and one signed byte a number.</li>
+    <li><b>Memory vectors.</b> Each note is 768 numbers (3,072 bytes). LIGHT's twelve-faces cut turns them into 12 bytes: 12 faces of 64 numbers, a codebook for each face, the search done on the codes without decoding them. The codebooks are a fixed cost; they are in the table.</li>
+    <li><b>Messages.</b> The two nodes' routing messages go in the dot-cube tongue grown from their own traffic, about two bytes each instead of a sentence.</li>
+    <li><b>Answers.</b> Both ends hold the answer template by name, so a record is the template's number and the values that change, packed to the bit.</li>
+    <li><b>Your notes.</b> LIGHT, lossless, on the notes and the bookkeeping. The file is read back and written again byte for byte before any number is quoted.</li>
+  </ul>
+</div></details>
+
+<details class="honest wide reveal" id="ladder-how"><summary>The device ladder: what is measured, what is simulated, what is projected</summary><div class="in">
+  <div class="tablewrap"><table class="t"><thead><tr><th>Rung</th><th>Bytes</th><th>Quality on your notes</th><th>Where it ran</th></tr></thead><tbody>
+    <tr><td>Laptop</td><td><span class="tag cy">measured</span></td><td><span class="tag cy">measured</span></td><td>this tab, CPU</td></tr>
+    <tr><td>Phone</td><td><span class="tag cy">measured</span> the file, read back</td><td><span class="tag cy">measured</span></td><td>this tab, CPU, at a phone viewport with touch</td></tr>
+    <tr><td>Tiny CPU node</td><td><span class="tag cy">measured</span> <span data-bind="nodeFile">a few hundred kilobytes</span> against the 4 MB budget</td><td><span class="tag cy">measured</span></td><td>this tab, CPU only, no GPU</td></tr>
+    <tr><td>A real chip with 4 MB</td><td><span class="tag gd">projected</span> from the FemtoLLM spec</td><td><span class="tag gd">projected</span></td><td>not run: a browser cannot test a chip</td></tr>
+    <tr><td>Mesh of nodes shown</td><td><span class="tag cy">measured</span> on the wire</td><td><span class="tag cy">measured</span></td><td><span class="tag gd">simulated</span> in one tab; each node sees only its share</td></tr>
+    <tr><td>Mesh of a billion</td><td><span class="tag gd">projected</span> by arithmetic</td><td><span class="tag gd">projected</span></td><td>not run</td></tr>
+  </tbody></table></div>
+  <p>The phone rung is <span data-bind="multPhone">several times</span> smaller than the laptop mind and the tiny node is <span data-bind="multNode">many times</span> smaller, counting memory, models and messages. The phone file is <span data-bind="phoneFile">half a megabyte</span> on the sealed books.</p>
+  <p>What each rung gives up is on the page, beside the number. The tiny node drops the big node and the planner, and its routing is the small node alone. The phone keeps both. The vector search is lossy by design, and the whole turn is measured, not only the vectors.</p>
+</div></details>
+
+<details class="honest wide reveal" id="mesh-how"><summary>The mesh: Thomas Frumkin's vision, running</summary><div class="in">
+  <p>Thomas Frumkin's Konomi vision is a mesh of a billion nodes, each of them enough on a plain CPU. Here your notes are dealt to N sovereign femto nodes by a hash of each note's number. Each node holds only its share. A question goes out; each node answers from what it holds, in the tongue; the answers are read together.</p>
+  <div id="meshTable" data-bind="meshTable">Sealing now.</div>
+  <p>Each reply is <span data-bind="meshBytes">about two bytes</span>. In a tree each node sends one reply to its parent, so the bytes per node stay the same at any size and the depth grows with the log of the size. The rows past the nodes shown are arithmetic, marked projected. The nodes run in one process on one device; the bytes are counted as the messages are encoded and decoded.</p>
+</div></details>
+
+<details class="honest wide reveal" id="how"><summary>How it works, traced from a real run</summary><div class="in">
+  <div id="traceBox" data-bind="traceBox">Sealing now.</div>
+  <p><b>A question on the way down.</b> The words go to the memory's recall store. By meaning, the question is turned into 768 numbers and compared with every note's vector (or its 12-byte code). By words, BM25 ranks the notes. The two lists are merged and ranked by how many of the question's words each note holds. If no note holds at least half of them, the answer is "That is not in my memory." Otherwise the answer is the best sentence of the best note, in quotation marks, and the check that it is word for word in the note runs on every answer.</p>
+  <p><b>Routing.</b> The small node gives a probability for each topic. When those are spread out more than its own recent average, the question goes to the big node. On the tiny-node rung there is no big node, so the small node's answer stands.</p>
+  <div class="diagram" aria-label="The flow of one question down the ladder"><svg viewBox="0 0 900 250" role="img" aria-label="Notes become a memory, a small node, memory vectors and a tongue. Each rung cuts every layer. A mesh of nodes answers the same question in the tongue.">
+    <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#49e8c8"/></marker></defs>
+    <g font-family="monospace" font-size="12" fill="#d9e6f2" stroke="#49e8c8" stroke-width="1.2">
+      <rect x="10" y="20" width="110" height="46" rx="8" fill="#06121b"/><text x="26" y="48" stroke="none">your notes</text>
+      <rect x="170" y="20" width="150" height="46" rx="8" fill="#06121b"/><text x="184" y="40" stroke="none">THE WEAVE MIND</text><text x="184" y="57" stroke="none" fill="#9fb0bf">laptop, as it is</text>
+      <rect x="370" y="20" width="150" height="46" rx="8" fill="#06121b"/><text x="384" y="40" stroke="none">PHONE FILE</text><text x="384" y="57" stroke="none" fill="#9fb0bf">int8 + 12-byte memory</text>
+      <rect x="570" y="20" width="150" height="46" rx="8" fill="#06121b"/><text x="584" y="40" stroke="none">TINY NODE FILE</text><text x="584" y="57" stroke="none" fill="#9fb0bf">the 4 MB femto tier</text>
+      <rect x="170" y="120" width="550" height="46" rx="8" fill="#06121b"/><text x="184" y="140" stroke="none">MESH: N nodes, each a share of your notes</text><text x="184" y="157" stroke="none" fill="#9fb0bf">replies in the dot-cube tongue, about two bytes each</text>
+      <rect x="770" y="20" width="120" height="146" rx="8" fill="#06121b" stroke="#ffcf6a"/><text x="782" y="60" stroke="none">one answer</text><text x="782" y="80" stroke="none" fill="#9fb0bf">a quotation</text><text x="782" y="100" stroke="none" fill="#9fb0bf">or a refusal</text>
+      <rect x="170" y="190" width="550" height="40" rx="8" fill="#06121b" stroke="#ffcf6a"/><text x="186" y="215" stroke="none">export: one file, one SHA-256, runs offline</text>
+    </g>
+    <g stroke="#49e8c8" stroke-width="1.5" fill="none" marker-end="url(#ar)"><path d="M120 43 H168"/><path d="M320 43 H368"/><path d="M520 43 H568"/><path d="M720 43 H768"/><path d="M645 66 V118"/><path d="M720 143 H768"/><path d="M445 166 V188"/></g>
+  </svg></div>
+</div></details>
+
+<details class="honest wide reveal" id="limits"><summary>Limits, stated as the choices they are</summary><div class="in">
+  <div id="limitBox">Sealing now.</div>
+  <p>The memory reads on the CPU. The WebGPU kernel of the memory organ keeps its fast weights in one workgroup's memory, and this memory's are larger than that.</p>
+  <p>The vector cut is lossy. Searching by meaning alone loses notes the full vectors find; the whole turn, which also searches by words, loses almost none. Both numbers are in the sealed run.</p>
+  <p>A real microcontroller was not tested. The tiny-node file is measured and runs here on the CPU; a chip run is projected from the 4 MB FemtoLLM spec.</p>
+  <p>The mesh nodes run in one process. Each sees only its share, and the bytes on the wire are counted. A mesh across real devices is the next step; sizes past the ones shown are arithmetic.</p>
+  <p>The bring-your-own-key box is off until filled in. With it shut, the page makes no network call after it loads; <span data-bind="netFull">none</span>.</p>
+</div></details>
+
+<details class="honest wide reveal" id="blueprint"><summary>The blueprint: how it is built, organ by organ</summary><div class="in">
+  <ul class="plain">
+    <li><b>The weave mind</b> (laptop rung): the-weave's gated kernels, taken as they stand on its main branch, byte for byte: the memory layer that rewrites its own weights as it reads, the small and big nodes, the planner, the tongue.</li>
+    <li><b>Recall</b>: the estate's grounded-recall turn (retrieve, ground, quote or refuse), ported without a model. The answer is a sentence of the note, checked word for word.</li>
+    <li><b>Squeeze</b>: the FemtoLLM int8 tier on any table of numbers. <b>Template</b>: answers by name. <b>Ladder</b>: the descent, the thaw back into the weave's own mind. <b>Kbundle</b>: the one file.</li>
+    <li><b>Store</b>: the twelve-faces cut (768 numbers to 12 bytes) with its books as int8, searched on the codes.</li>
+    <li><b>Mesh</b>: the nodes, the deal of notes, the reply, the reading of the replies, the tree arithmetic.</li>
+    <li><b>Page</b>: one file. The mind lives in a Web Worker built from the same kernels the page inlines, so what answers you is the code the seal froze.</li>
+  </ul>
+  <p>Powered by the Konomi architecture, created by Thomas Frumkin.</p>
+  <p>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</p>
+</div></details>
+
+<details class="honest wide reveal" id="adoption"><summary>Adoption: what it does for your business, and how to roll it out</summary><div class="in">
+  <ul class="plain">
+    <li><b>Where it fits.</b> Notes that people look up by a few remembered words: support histories, case notes, field reports, runbooks, meeting notes, internal wikis. Every answer is a quotation from your own text, or an honest "not in my memory".</li>
+    <li><b>Week one.</b> One team builds the mind from a folder of notes in a browser tab. Nobody installs anything and nothing is uploaded.</li>
+    <li><b>Week two.</b> Export the phone file and put it on the devices people carry. Export the tiny-node file and run it with the offline runner where there is no GPU and no network.</li>
+    <li><b>Week three.</b> Deal the notes to a mesh of nodes, one per site or device. They answer together and send about two bytes each.</li>
+    <li><b>Ownership.</b> The mind is a file you hold. Delete the file and the mind is gone. No account, no key, no service to cancel.</li>
+  </ul>
+</div></details>
+
+<details class="honest wide reveal" id="brochure"><summary>The brochure: the case for each role, the cost case, the straight answers</summary><div class="in">
+  <div class="tablewrap"><table class="t"><thead><tr><th>Role</th><th>What it gives</th></tr></thead><tbody>
+    <tr><td>CEO</td><td>An AI that works on your own notes and goes where the people go: a laptop, a phone, a site with no network. Nothing leaves the device, so there is no data to explain to a customer.</td></tr>
+    <tr><td>CFO</td><td>The cost of answering is the device already owned. The calculator below counts what stays off a metered model. There is no licence fee: MIT.</td></tr>
+    <tr><td>COO</td><td>One file per device, built from the same notes. Updating a site is replacing a file. Teams ask in a few remembered words and get the sentence they wrote.</td></tr>
+    <tr><td>CTO and CISO</td><td>No network call after load, counted in the page. The file ends in its own SHA-256 and a changed byte is refused. Every answer is checked to be a quotation of your text. The kernels are mutation-gated and the claims were written before the run.</td></tr>
+    <tr><td>The teams</td><td>Type what you remember; read what you wrote. If it is not there, it says so instead of inventing it.</td></tr>
+  </tbody></table></div>
+  <h3>The cost case</h3>
+  <p>Enter what you spend a month on metered AI for lookups like these, and the price of a seat if you pay by seat.</p>
+  <div class="row"><label for="cMonthly">Questions a month<input id="cMonthly" type="number" value="20000" min="0"></label><label for="cPrice">Cost of one metered answer<input id="cPrice" type="number" value="0.02" min="0" step="0.001"></label></div>
+  <div class="out" id="cOut" aria-live="polite">Sealing now.</div>
+  <h3>Security, compliance and data protection</h3>
+  <ul class="plain">
+    <li><b>Where data goes.</b> Nowhere. Your notes are read in your own tab; the page counts every door to the network and shows the count.</li>
+    <li><b>Records.</b> The export is one file you hold, and deleting it deletes the mind. There is no copy to request back.</li>
+    <li><b>Integrity.</b> The file carries its SHA-256; a changed byte is refused on load.</li>
+    <li><b>Supply chain.</b> One page, no packages, no downloads after load. The kernels are pinned by SHA-256.</li>
+  </ul>
+  <h3>Deployment, support and ownership</h3>
+  <ul class="plain">
+    <li><b>Deployment.</b> Open the page, build, export. Or run the runner on a server, a laptop or a small board: <code>node mesh-runner.mjs</code>, no packages.</li>
+    <li><b>Support.</b> Agreed per deployment, in each deployment's agreement. The software keeps running without us: it is MIT-licensed code you hold.</li>
+    <li><b>Supplier.</b> <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a>.</li>
+  </ul>
+  <h3>Risks, answered straight</h3>
+  <ul class="plain">
+    <li><b>Will it make things up?</b> It cannot: an answer is a sentence of your note or the refusal, and the check runs on every answer.</li>
+    <li><b>Is the smaller mind worse?</b> A little, and the page says exactly where: the tiny node's routing loses the big node's help, and its vector search is lossy. The numbers sit beside the laptop's.</li>
+    <li><b>Does it run on a chip?</b> The file fits the 4 MB FemtoLLM budget many times over and runs on a plain CPU here. A chip run is projected, not done.</li>
+  </ul>
+  <h3>The case for the board</h3>
+  <p>A mind that is yours, that keeps working as the device shrinks, and that proves each of those sentences with a number written before it was measured.</p>
+</div></details>
+
+<details class="honest wide reveal" id="walk"><summary>The buyer walk: six readers opened the live page cold</summary><div class="in">
+  <div id="walkBox" data-bind="walkBox">Sealing now.</div>
+</div></details>

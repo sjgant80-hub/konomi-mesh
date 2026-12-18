@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Konomi Mesh · one sovereign mind, from a laptop down to a mesh</title>
+<meta name="description" content="Load your own notes. One mind remembers, learns and answers from your words, then slides down a device ladder: laptop, phone, tiny CPU-only node, mesh. Konomi-compressed at every step, with its real size and its real quality on your data. Nothing leaves your device. Export the small file and run it offline.">
+<meta name="theme-color" content="#02070c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/*HOUSE_CSS*/
+/*PAGE_CSS*/
+</style>
+</head>
+<body>
+<a class="skip" href="#glass">Skip to the mind</a>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's sealed claims: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <p class="eyebrow">AI Native Solutions · Konomi Mesh</p>
+    <h1>The same mind, <em>one device smaller each step.</em></h1>
+    <p class="sub">Load your notes. It remembers, learns you and answers in your own words. Then slide it from a laptop to a phone to a tiny CPU node to a mesh.</p>
+    <div class="glass mind" id="glass">
+      <div class="steps">
+        <div class="step" id="s1"><span class="no">1</span><div><b>Your notes</b><span class="hint">Paste them, drop files, or use the sample.</span></div></div>
+        <div class="step" id="s2"><span class="no">2</span><div><b>Build the mind</b><span class="hint">It reads, learns and writes every rung as a file.</span></div></div>
+        <div class="step" id="s3"><span class="no">3</span><div><b>Slide the ladder</b><span class="hint">Same mind, smaller device, real bytes.</span></div></div>
+        <div class="step" id="s4"><span class="no">4</span><div><b>Ask, then export</b><span class="hint">Keep the small file. Run it offline.</span></div></div>
+      </div>
+      <div class="two inputs">
+        <div class="box">
+          <h4>Your notes</h4>
+          <textarea id="notes" spellcheck="false" aria-label="Your notes, one heading per topic" placeholder="### Topic one&#10;&#10;A paragraph of notes.&#10;&#10;### Topic two&#10;&#10;Another paragraph."></textarea>
+          <div class="row">
+            <label for="noteFile" class="filebtn">Drop files<input id="noteFile" type="file" multiple accept=".txt,.md,.csv,.log,text/*"></label>
+            <button id="useSample" class="btn ghost" type="button">Use the sample notes</button>
+          </div>
+          <div class="row">
+            <button id="bBuild" class="btn primary" type="button">Build the mind</button>
+          </div>
+          <p class="out" id="status" aria-live="polite">Paste notes or use the sample, then press Build.</p>
+          <div class="bar"><i id="prog"></i></div>
+        </div>
+        <div class="box">
+          <h4>Ask the mind on the rung you chose</h4>
+          <textarea id="q" class="short" spellcheck="false" aria-label="A question about your notes" placeholder="Type a few words you remember from a note. It answers with a quotation, or says it does not know."></textarea>
+          <div class="row">
+            <button id="bAsk" class="btn primary" type="button" disabled>Ask</button>
+            <button id="bTeach" class="btn ghost" type="button" disabled>Let it read this as a new note</button>
+          </div>
+          <div class="answer" id="answer" aria-live="polite">Nothing asked yet.</div>
+          <div class="route" id="route"></div>
+          <details class="byok"><summary>Optional: a bigger model of your own</summary>
+            <p class="hint">Off unless you fill it in. It sends your question and its three nearest notes to the address you type, with your key, and nowhere else. The key stays in this tab's memory.</p>
+            <div class="row"><label for="kUrl">Address<input id="kUrl" type="text" placeholder="https://api.example.com/v1" autocomplete="off"></label><label for="kModel">Model<input id="kModel" type="text" placeholder="model name" autocomplete="off"></label><label for="kKey">Key<input id="kKey" type="password" placeholder="your key" autocomplete="off"></label></div>
+            <div class="row"><button id="bByok" class="btn ghost" type="button" disabled>Ask it with my key</button></div>
+            <div class="out" id="byokOut" aria-live="polite"></div>
+          </details>
+        </div>
+      </div>
+      <div class="box ladder" id="ladder">
+        <h4>The device ladder</h4>
+        <div class="rungs" role="tablist" aria-label="Device size">
+          <button class="rung on" role="tab" aria-selected="true" data-rung="laptop" type="button"><b>Laptop</b><span id="rs-laptop">the whole mind</span></button>
+          <button class="rung" role="tab" aria-selected="false" data-rung="phone" type="button"><b>Phone</b><span id="rs-phone">int8 and 12-byte memory</span></button>
+          <button class="rung" role="tab" aria-selected="false" data-rung="node" type="button"><b>Tiny CPU node</b><span id="rs-node">the 4 MB femto tier</span></button>
+          <button class="rung" role="tab" aria-selected="false" data-rung="mesh" type="button"><b>Mesh</b><span id="rs-mesh">many nodes, one tongue</span></button>
+        </div>
+        <input id="slide" class="slide" type="range" min="0" max="3" step="1" value="0" aria-label="Slide the mind down the device ladder">
+        <div id="rungCard" class="rcard" aria-live="polite">Build the mind to see every rung on your own notes.</div>
+      </div>
+      <div class="row foot">
+        <button id="bExport" class="btn ghost" type="button" disabled>Export this rung as one file</button>
+        <label for="loadMind" class="filebtn">Load a mind file<input id="loadMind" type="file" accept=".kmind,application/octet-stream"></label>
+        <button id="bRunner" class="btn ghost" type="button">Offline runner</button>
+        <span class="badge on" id="net">network calls since load: 0</span>
+        <span class="badge" id="engine">engine: gated kernels on the CPU</span>
+      </div>
+    </div>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
+</header>
+
+<main id="main">
+<section class="pad" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The sealed run</p>
+    <h2 class="claim reveal">Four claims about the ladder. <b>One run, on books nothing was trained on.</b></h2>
+    <div class="stats" id="receipts">Sealing now.</div>
+  </div>
+</section>
+
+<section class="pad alt" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">The claims, written first</p>
+    <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
+    <div class="stack reveal" id="claimStack">Sealing now.</div>
+    <div class="glass reveal" style="text-align:left;margin-top:22px"><h3>Judge the run in this tab</h3><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button: the page reads the recorded run and applies the pass marks again.</p></div>
+  </div>
+</section>
+
+<section class="pad" id="more">
+  <div class="wrap">
+    <p class="kline reveal">Underneath</p>
+    <h2 class="claim reveal">One mind, <b>four sizes.</b></h2>
+    /*EXPLAINERS*/
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">Konomi Mesh</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.<br>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</div></div>
+    <div class="taglist"><span>›</span> Your notes stay in your tab.<br><span>›</span> Every number is a receipt you can re-run.</div>
+  </div>
+</footer>
+<script type="module">
+/*KERNELS*/
+
+/*SOURCES*/
+
+const DATA = /*DATA*/;
+
+/*APP*/
+</script>
+</body>
+</html>

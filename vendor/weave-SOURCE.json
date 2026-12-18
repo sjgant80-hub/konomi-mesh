@@ -1,0 +1,41 @@
+{
+ "repo": "sjgant80-hub/the-weave",
+ "commit": "cb5a019be364c8243162094dc0825d7d2ca6fe3c",
+ "branch": "main",
+ "live": "https://sjgant80-hub.github.io/the-weave/",
+ "note": "The weave as it stands on its main branch (sealed round 2): its mind, memory, router, planner, peer and bundle kernels, taken byte for byte into src/. They are mutation-gated in the-weave (231 mutants, 202 killed, 29 reviewed-equivalent: its witness.baseline.json); their own tests are carried here and held by CI. The grail edition (round 2) was still being finished when this was built: this build ports the weave as sealed, and says so.",
+ "files": {
+  "src/bundle.mjs": {
+   "sha256": "a7d4753ba362b5b51cc7dc4ebaa1bc47d54798ee8a8591c4103093ead5b38579",
+   "bytes": 3641
+  },
+  "src/codec.mjs": {
+   "sha256": "e7e38846e70e54e5d684a6c06b042f0c731e3e43d60b5015327d1958edcff6db",
+   "bytes": 1061
+  },
+  "src/memory.mjs": {
+   "sha256": "1e133ad2eed1fbd69c9f56669c6108f302c2ecf9d49304901b5a9fd3aab56970",
+   "bytes": 4673
+  },
+  "src/mind.mjs": {
+   "sha256": "108efd00ba9d20b6882aea866cc8359e9024f2332cdca0c9076c35198c7e644b",
+   "bytes": 12093
+  },
+  "src/peer.mjs": {
+   "sha256": "cae5bfc3fce3c7b16b9f1ca9450fcd9bf5aae7d3459d6e6b383780044aa45ad6",
+   "bytes": 7893
+  },
+  "src/plan.mjs": {
+   "sha256": "57be6c4e113d2fe3e270d533a88feac46bd55eb53d78d9297cc01761e8048971",
+   "bytes": 5719
+  },
+  "src/text.mjs": {
+   "sha256": "1cf140b8a154e7df1ffff4d5bf79582f98fd5a4948354f06bfaabbd49a0a002e",
+   "bytes": 4038
+  },
+  "src/tiny.mjs": {
+   "sha256": "aec827ae002c456e9125131759cc9c9468029edd0f131d9198d34233d20d5a38",
+   "bytes": 8094
+  }
+ }
+}

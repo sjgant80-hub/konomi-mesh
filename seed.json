@@ -1,0 +1,527 @@
+{
+  "genome": "1",
+  "name": "konomi-mesh",
+  "kind": "repo",
+  "purpose": "One sovereign mind that keeps working as the device gets smaller: it reads your notes, answers with a sentence of them or says it does not know, and runs, Konomi-compressed, from a laptop to a phone to a tiny CPU node to a mesh. Its claims are registered before the run and a failed claim stays on the page.",
+  "lane": {
+    "id": "konomi-mesh-claims",
+    "accepts": "a recorded run of konomi-mesh: rungs, layers, k2, k3 and k4, one measurement block for each claim K1 to K4 (see CLAIMS.md)",
+    "refuses": "anything that is not a run"
+  },
+  "interface": {
+    "in": "{\"rungs\":{\"laptop\":{\"bytesModel\":2000000,\"bytesAll\":4000000,\"file\":null,\"reloadExact\":1,\"runnerSame\":1},\"phone\":{\"bytesModel\":500000,\"bytesAll\":1000000,\"file\":500000,\"reloadExact\":1,\"runnerSame\":1},\"node\":{\"bytesModel\":200000,\"bytesAll\":400000,\"file\":200000,\"reloadExact\":1,\"runnerSame\":1}},\"layers\":{\"laptop\":{\"vectors\":12000,\"messages\":80,\"answers\":160},\"pho…",
+    "out": "verified when every claim passes on the run; unverified when any fails; refused when what is given is not a run, or a claim has nothing measured"
+  },
+  "judge": {
+    "what": "a run is verified only when every pre-registered claim passes on it",
+    "run": "node genome/judge.mjs",
+    "cases": {
+      "good": {
+        "rungs": {
+          "laptop": {
+            "bytesModel": 2000000,
+            "bytesAll": 4000000,
+            "file": null,
+            "reloadExact": 1,
+            "runnerSame": 1
+          },
+          "phone": {
+            "bytesModel": 500000,
+            "bytesAll": 1000000,
+            "file": 500000,
+            "reloadExact": 1,
+            "runnerSame": 1
+          },
+          "node": {
+            "bytesModel": 200000,
+            "bytesAll": 400000,
+            "file": 200000,
+            "reloadExact": 1,
+            "runnerSame": 1
+          }
+        },
+        "layers": {
+          "laptop": {
+            "vectors": 12000,
+            "messages": 80,
+            "answers": 160
+          },
+          "phone": {
+            "messages": 8,
+            "answers": 8
+          },
+          "node": {
+            "vectors": 24
+          }
+        },
+        "k2": {
+          "rungs": {
+            "laptop": {
+              "recall": {
+                "cues": 1,
+                "refuses": 1,
+                "grounded": 1,
+                "denseOnly": {
+                  "cues": 1
+                }
+              },
+              "route": {
+                "acc": 0.75
+              },
+              "adapt": {
+                "gain": 0.5,
+                "continue": {
+                  "before": 0.25,
+                  "after": 0.5
+                }
+              }
+            },
+            "phone": {
+              "recall": {
+                "cues": 1,
+                "refuses": 1,
+                "grounded": 1,
+                "denseOnly": {
+                  "cues": 1
+                }
+              },
+              "route": {
+                "acc": 0.75
+              },
+              "adapt": {
+                "gain": 0.5,
+                "continue": {
+                  "before": 0.25,
+                  "after": 0.5
+                }
+              }
+            },
+            "node": {
+              "recall": {
+                "cues": 1,
+                "refuses": 1,
+                "grounded": 1,
+                "denseOnly": {
+                  "cues": 1
+                }
+              },
+              "route": {
+                "acc": 0.75
+              },
+              "adapt": {
+                "gain": 0.5,
+                "continue": {
+                  "before": 0.25,
+                  "after": 0.5
+                }
+              }
+            }
+          },
+          "planner": {
+            "same": 1
+          }
+        },
+        "k3": {
+          "rows": [
+            {
+              "N": 4,
+              "agree": 1,
+              "lossless": 1,
+              "refuse": 1,
+              "tongueBytesPerMsg": 2,
+              "wordsBytesPerMsg": 32
+            },
+            {
+              "N": 8,
+              "agree": 1,
+              "lossless": 1,
+              "refuse": 1,
+              "tongueBytesPerMsg": 2,
+              "wordsBytesPerMsg": 32
+            },
+            {
+              "N": 16,
+              "agree": 1,
+              "lossless": 1,
+              "refuse": 1,
+              "tongueBytesPerMsg": 2,
+              "wordsBytesPerMsg": 32
+            },
+            {
+              "N": 32,
+              "agree": 1,
+              "lossless": 1,
+              "refuse": 1,
+              "tongueBytesPerMsg": 2,
+              "wordsBytesPerMsg": 32
+            },
+            {
+              "N": 64,
+              "agree": 1,
+              "lossless": 1,
+              "refuse": 1,
+              "tongueBytesPerMsg": 2,
+              "wordsBytesPerMsg": 32
+            }
+          ]
+        },
+        "k4": {
+          "viewport": 375,
+          "phoneFile": 400000,
+          "nodeFile": 200000,
+          "touch": 1,
+          "overflow": 0,
+          "tapMin": 48,
+          "flowOk": 1,
+          "sameAnswer": 1,
+          "netCalls": 0,
+          "actions": 14
+        }
+      },
+      "bad": {
+        "rungs": {
+          "laptop": {
+            "bytesModel": 2000000,
+            "bytesAll": 4000000,
+            "file": null,
+            "reloadExact": 1,
+            "runnerSame": 1
+          },
+          "phone": {
+            "bytesModel": 500000,
+            "bytesAll": 1000000,
+            "file": 500000,
+            "reloadExact": 1,
+            "runnerSame": 1
+          },
+          "node": {
+            "bytesModel": 200000,
+            "bytesAll": 400000,
+            "file": 200000,
+            "reloadExact": 1,
+            "runnerSame": 1
+          }
+        },
+        "layers": {
+          "laptop": {
+            "vectors": 12000,
+            "messages": 80,
+            "answers": 160
+          },
+          "phone": {
+            "messages": 8,
+            "answers": 8
+          },
+          "node": {
+            "vectors": 24
+          }
+        },
+        "k2": {
+          "rungs": {
+            "laptop": {
+              "recall": {
+                "cues": 1,
+                "refuses": 1,
+                "grounded": 1,
+                "denseOnly": {
+                  "cues": 1
+                }
+              },
+              "route": {
+                "acc": 0.75
+              },
+              "adapt": {
+                "gain": 0.5,
+                "continue": {
+                  "before": 0.25,
+                  "after": 0.5
+                }
+              }
+            },
+            "phone": {
+              "recall": {
+                "cues": 1,
+                "refuses": 1,
+                "grounded": 1,
+                "denseOnly": {
+                  "cues": 1
+                }
+              },
+              "route": {
+                "acc": 0.75
+              },
+              "adapt": {
+                "gain": 0.5,
+                "continue": {
+                  "before": 0.25,
+                  "after": 0.5
+                }
+              }
+            },
+            "node": {
+              "recall": {
+                "cues": 1,
+                "refuses": 1,
+                "grounded": 1,
+                "denseOnly": {
+                  "cues": 1
+                }
+              },
+              "route": {
+                "acc": 0.75
+              },
+              "adapt": {
+                "gain": 0.5,
+                "continue": {
+                  "before": 0.25,
+                  "after": 0.5
+                }
+              }
+            }
+          },
+          "planner": {
+            "same": 1
+          }
+        },
+        "k3": {
+          "rows": [
+            {
+              "N": 4,
+              "agree": 1,
+              "lossless": 1,
+              "refuse": 1,
+              "tongueBytesPerMsg": 2,
+              "wordsBytesPerMsg": 32
+            },
+            {
+              "N": 8,
+              "agree": 0.5,
+              "lossless": 1,
+              "refuse": 1,
+              "tongueBytesPerMsg": 2,
+              "wordsBytesPerMsg": 32
+            },
+            {
+              "N": 16,
+              "agree": 1,
+              "lossless": 1,
+              "refuse": 1,
+              "tongueBytesPerMsg": 2,
+              "wordsBytesPerMsg": 32
+            },
+            {
+              "N": 32,
+              "agree": 1,
+              "lossless": 1,
+              "refuse": 1,
+              "tongueBytesPerMsg": 2,
+              "wordsBytesPerMsg": 32
+            },
+            {
+              "N": 64,
+              "agree": 1,
+              "lossless": 1,
+              "refuse": 1,
+              "tongueBytesPerMsg": 2,
+              "wordsBytesPerMsg": 32
+            }
+          ]
+        },
+        "k4": {
+          "viewport": 375,
+          "phoneFile": 400000,
+          "nodeFile": 200000,
+          "touch": 1,
+          "overflow": 0,
+          "tapMin": 48,
+          "flowOk": 1,
+          "sameAnswer": 1,
+          "netCalls": 0,
+          "actions": 14
+        }
+      }
+    }
+  },
+  "boundary": {
+    "run": "node genome/lane.mjs",
+    "inLane": {
+      "rungs": {
+        "laptop": {
+          "bytesModel": 2000000,
+          "bytesAll": 4000000,
+          "file": null,
+          "reloadExact": 1,
+          "runnerSame": 1
+        },
+        "phone": {
+          "bytesModel": 500000,
+          "bytesAll": 1000000,
+          "file": 500000,
+          "reloadExact": 1,
+          "runnerSame": 1
+        },
+        "node": {
+          "bytesModel": 200000,
+          "bytesAll": 400000,
+          "file": 200000,
+          "reloadExact": 1,
+          "runnerSame": 1
+        }
+      },
+      "layers": {
+        "laptop": {
+          "vectors": 12000,
+          "messages": 80,
+          "answers": 160
+        },
+        "phone": {
+          "messages": 8,
+          "answers": 8
+        },
+        "node": {
+          "vectors": 24
+        }
+      },
+      "k2": {
+        "rungs": {
+          "laptop": {
+            "recall": {
+              "cues": 1,
+              "refuses": 1,
+              "grounded": 1,
+              "denseOnly": {
+                "cues": 1
+              }
+            },
+            "route": {
+              "acc": 0.75
+            },
+            "adapt": {
+              "gain": 0.5,
+              "continue": {
+                "before": 0.25,
+                "after": 0.5
+              }
+            }
+          },
+          "phone": {
+            "recall": {
+              "cues": 1,
+              "refuses": 1,
+              "grounded": 1,
+              "denseOnly": {
+                "cues": 1
+              }
+            },
+            "route": {
+              "acc": 0.75
+            },
+            "adapt": {
+              "gain": 0.5,
+              "continue": {
+                "before": 0.25,
+                "after": 0.5
+              }
+            }
+          },
+          "node": {
+            "recall": {
+              "cues": 1,
+              "refuses": 1,
+              "grounded": 1,
+              "denseOnly": {
+                "cues": 1
+              }
+            },
+            "route": {
+              "acc": 0.75
+            },
+            "adapt": {
+              "gain": 0.5,
+              "continue": {
+                "before": 0.25,
+                "after": 0.5
+              }
+            }
+          }
+        },
+        "planner": {
+          "same": 1
+        }
+      },
+      "k3": {
+        "rows": [
+          {
+            "N": 4,
+            "agree": 1,
+            "lossless": 1,
+            "refuse": 1,
+            "tongueBytesPerMsg": 2,
+            "wordsBytesPerMsg": 32
+          },
+          {
+            "N": 8,
+            "agree": 1,
+            "lossless": 1,
+            "refuse": 1,
+            "tongueBytesPerMsg": 2,
+            "wordsBytesPerMsg": 32
+          },
+          {
+            "N": 16,
+            "agree": 1,
+            "lossless": 1,
+            "refuse": 1,
+            "tongueBytesPerMsg": 2,
+            "wordsBytesPerMsg": 32
+          },
+          {
+            "N": 32,
+            "agree": 1,
+            "lossless": 1,
+            "refuse": 1,
+            "tongueBytesPerMsg": 2,
+            "wordsBytesPerMsg": 32
+          },
+          {
+            "N": 64,
+            "agree": 1,
+            "lossless": 1,
+            "refuse": 1,
+            "tongueBytesPerMsg": 2,
+            "wordsBytesPerMsg": 32
+          }
+        ]
+      },
+      "k4": {
+        "viewport": 375,
+        "phoneFile": 400000,
+        "nodeFile": 200000,
+        "touch": 1,
+        "overflow": 0,
+        "tapMin": 48,
+        "flowOk": 1,
+        "sameAnswer": 1,
+        "netCalls": 0,
+        "actions": 14
+      }
+    },
+    "outOfLane": {
+      "topping": "cheese"
+    },
+    "escalate": "kar"
+  },
+  "health": {
+    "run": "node genome/health.mjs"
+  },
+  "tombstone": {
+    "apply": "node genome/tombstone.mjs apply",
+    "restore": "node genome/tombstone.mjs restore"
+  },
+  "provenance": {
+    "repo": "sjgant80-hub/konomi-mesh",
+    "by": "Kar, for Simon Gant",
+    "born": "2026-12-18",
+    "grownFrom": "sjgant80-hub/house-standard"
+  }
+}
