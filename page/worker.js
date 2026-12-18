@@ -104,10 +104,11 @@ const handlers = {
     const L = ST.live[rung]; if (!L) return { error: 'That rung is not built.' };
     const rec = STORE.ask(L.store, text), r = MIND.ask(L.mind, text, L.force ? { force: L.force } : {});
     const rt = r || { topic: 0, p: 0, escalated: false, ops: { tiny: 0, big: 0 }, tiny: { topic: 0, p: 0 } };
-    const record = LADDER.record(rung, rt, rec, ST.idTop), meaning = PEER.msg('answer', rt.topic, rt.p, rt.ops.tiny);
-    const tb = rung === 'laptop' ? null : PEER.send(ST.grown, ST.dims, meaning), tpl = TEMPLATE.encode(ST.reg, 'answer', record);
+    const as = L.rungId || rung;   // a mind loaded from a file answers as the rung the file was written for
+    const record = LADDER.record(as, rt, rec, ST.idTop), meaning = PEER.msg('answer', rt.topic, rt.p, rt.ops.tiny);
+    const tb = as === 'laptop' ? null : PEER.send(ST.grown, ST.dims, meaning), tpl = TEMPLATE.encode(ST.reg, 'answer', record);
     return {
-      rung, refused: rec.refused, answer: rec.answer, quote: rec.quote, source: rec.source, topic: nameOf(rt.topic), p: rt.p, escalated: rt.escalated, h: rt.h, thr: rt.thr, ops: rt.ops,
+      rung: as, refused: rec.refused, answer: rec.answer, quote: rec.quote, source: rec.source, topic: nameOf(rt.topic), p: rt.p, escalated: rt.escalated, h: rt.h, thr: rt.thr, ops: rt.ops,
       coverage: rec.coverage, record, bytes: { json: TEMPLATE.plainBytes(record), template: tpl ? tpl.length : 0, tongue: tb ? tb.length : 0, words: new TextEncoder().encode(ST.words(meaning)).length, hex: tpl ? hex(tpl) : '', tongueHex: tb ? hex(tb) : '' },
     };
   },
@@ -155,7 +156,7 @@ const handlers = {
     ST.dims = PEER.vocab(ST.K); ST.words = (x) => ST.dims.map((d) => x[d.name]).join(' ');
     ST.grown = art.tongue ? { signs: art.tongue.signs, nests: art.tongue.nests } : PEER.grow(ST.dims, [PEER.msg('ask', 0, 0.5, 500), PEER.msg('answer', 0, 0.5, 500)]);
     ST.idTop = Math.max(...art.items.map((x) => x.id)); ST.reg = TEMPLATE.registry([LADDER.answerTemplate(ST.K, ST.idTop)]);
-    ST.live = ST.live || {}; ST.live.loaded = { mind: m, store, force: LADDER.RUNGS[rid] && !LADDER.RUNGS[rid].big ? 'tiny' : undefined };
+    ST.live = ST.live || {}; ST.live.loaded = { mind: m, store, rungId: rid, force: LADDER.RUNGS[rid] && !LADDER.RUNGS[rid].big ? 'tiny' : undefined };
     ST.built = true;
     return { rung: rid, notes: art.items.length, topics: art.topics.length, chars: art.mem.chars, bytes: bytes.byteLength || bytes.length };
   },

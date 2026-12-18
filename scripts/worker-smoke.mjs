@@ -32,7 +32,7 @@ const m = await call('mesh', { N: 8 }); log('mesh', JSON.stringify({ nodes: m.no
 const ma = await call('meshAsk', { N: 8, text: q }); log('meshAsk', ma.refused, ma.winner, ma.bytes, ma.nodes[0].hex);
 const f = await call('exportFile', { rung: 'node' }); log('export', f.bytes.length, f.name);
 const l = await call('loadFile', { bytes: f.bytes }); log('load', JSON.stringify(l));
-const b = await call('ask', { text: q, rung: 'loaded' }); log('ask loaded', b.refused ? 'REFUSED' : b.quote.slice(0, 60));
+const b = await call('ask', { text: q, rung: 'loaded' }); log('ask loaded', b.refused ? 'REFUSED' : b.quote.slice(0, 60), b.rung, b.bytes.json + ' B json', b.bytes.template + ' B template', b.bytes.tongue + ' B tongue'); if (!b.bytes.template) { console.log('the loaded rung wrote no answer record'); process.exit(1); }
 const tch = await call('teach', { text: 'A heron stood on the old grey harbour wall at dawn.', rung: 'node' }); log('teach', JSON.stringify(tch));
 console.log(JSON.stringify({ ok: true, net: ctx.net }));
 process.exit(0);

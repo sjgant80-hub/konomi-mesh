@@ -9,10 +9,10 @@ file and run it offline. Nothing leaves your device.
 
 | | the sealed run, on books nothing was trained on |
 | --- | --- |
-| **K1 · footprint** | sealing now |
-| **K2 · still the grail** | sealing now |
-| **K3 · mesh comms** | sealing now |
-| **K4 · phone-class** | sealing now |
+| **K1 · footprint** | **pass** · the phone mind is **4.41×** smaller than the laptop mind and the tiny-node mind **9.75×** (memory, models, messages, answers; every layer as bytes in the real file, read back byte for byte) |
+| **K2 · still the grail** | **two checks red, kept** · whole-turn recall 0.950 against 0.956, refuses 1.00, quotes 100% word for word, the memory keeps 99.8% of its help; red: adapt-after-reload bar was an absolute number, and the tiny node's vectors alone find the note 44.4 points less often than the full vectors (bar 43.75). Named causes on the page |
+| **K3 · mesh comms** | **pass** · 4 to 64 nodes give the same answer as one node 97–98% of the time; a reply is 2.1–2.4 bytes against 19 in words (11–12.6× in bits), and a node sends fewer bytes as the mesh grows |
+| **K4 · phone-class** | measured on the live page at a 375-pixel phone viewport with touch emulation: see [data/k4.json](data/k4.json) |
 
 The claims were registered in [CLAIMS.md](CLAIMS.md) and frozen in [SEAL.json](SEAL.json) before the run. The verdicts and the numbers are on the live
 page, worked out in your browser from [data/run.json](data/run.json).
