@@ -31,7 +31,7 @@
   out.tapCount = sizes.length;
   out.tapSmall = sizes.filter((x) => x.min < 44).map((x) => `${x.id}:${Math.round(x.min)}`);
   // ask on the phone rung, export it, load the file back, ask again
-  const q = $('notes').value.split('\n').find((l) => l.length > 120).split(/\s+/).slice(3, 9).join(' ');
+  const q = $('notes').value.split('\n').find((l) => l.length > 120).split(/[^A-Za-z]+/).filter((w) => w.length >= 7).slice(2, 5).join(' ');
   out.question = q;
   document.querySelector('.rung[data-rung="phone"]').click(); actions++;
   $('q').value = q; $('bAsk').click(); actions++;

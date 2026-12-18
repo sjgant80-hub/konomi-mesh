@@ -91,3 +91,9 @@ tr.proj td{color:var(--soft)}
 
 details.honest summary{min-height:44px}
 .filebtn,.btn,.rung,.mpick .btn,summary{touch-action:manipulation}
+/* a phone: the receipts' big numbers fit the width, a thumb can reach every control */
+.stat .n{max-width:100%}
+@media(max-width:480px){.stat .n{font-size:clamp(22px,7vw,40px);white-space:normal;overflow-wrap:anywhere}}
+.byok summary{min-height:44px;display:flex;align-items:center}
+.slide{min-height:48px;height:48px}
+.tablewrap{max-width:100%;-webkit-overflow-scrolling:touch}
