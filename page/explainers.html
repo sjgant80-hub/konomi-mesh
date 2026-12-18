@@ -61,7 +61,7 @@
 
 <details class="honest wide reveal" id="limits"><summary>Limits, stated as the choices they are</summary><div class="in">
   <div id="limitBox">Sealing now.</div>
-  <p>The memory reads on the CPU. The WebGPU kernel of the memory organ keeps its fast weights in one workgroup's memory, and this memory's are larger than that.</p>
+  <p>The memory reads on the CPU. The WebGPU kernel of the memory organ keeps its fast weights in one workgroup's memory, and this memory's are larger than that. Building runs on the device's CPU: the 63-note sample takes about two and a half minutes in a browser tab; thousands of notes take longer. The memory reads the first 40,000 characters; every note is still searched.</p>
   <p>The vector cut is lossy. Searching by meaning alone loses notes the full vectors find; the whole turn, which also searches by words, loses almost none. Both numbers are in the sealed run.</p>
   <p>A real microcontroller was not tested. The tiny-node file is measured and runs here on the CPU; a chip run is projected from the 4 MB FemtoLLM spec.</p>
   <p>The mesh nodes run in one process. Each sees only its share, and the bytes on the wire are counted. A mesh across real devices is the next step; sizes past the ones shown are arithmetic.</p>
@@ -70,7 +70,7 @@
 
 <details class="honest wide reveal" id="blueprint"><summary>The blueprint: how it is built, organ by organ</summary><div class="in">
   <ul class="plain">
-    <li><b>The weave mind</b> (laptop rung): the-weave's gated kernels, taken as they stand on its main branch, byte for byte: the memory layer that rewrites its own weights as it reads, the small and big nodes, the planner, the tongue.</li>
+    <li><b>The weave mind</b> (laptop rung): the-weave's gated kernels, taken as they stand on its main branch, byte for byte. The memory layer starts from weights trained on public-domain books only; your notes train nothing anywhere else: the memory layer that rewrites its own weights as it reads, the small and big nodes, the planner, the tongue.</li>
     <li><b>Recall</b>: the estate's grounded-recall turn (retrieve, ground, quote or refuse), ported without a model. The answer is a sentence of the note, checked word for word.</li>
     <li><b>Squeeze</b>: the FemtoLLM int8 tier on any table of numbers. <b>Template</b>: answers by name. <b>Ladder</b>: the descent, the thaw back into the weave's own mind. <b>Kbundle</b>: the one file.</li>
     <li><b>Store</b>: the twelve-faces cut (768 numbers to 12 bytes) with its books as int8, searched on the codes.</li>

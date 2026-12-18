@@ -14,11 +14,17 @@ const LAYER_NAME = { weights: 'memory weights', state: 'memory state', tiny: 'sm
 const LAYER_COL = { weights: '#49e8c8', state: '#2fb89c', tiny: '#ffcf6a', big: '#e0a93a', planner: '#8fa8ff', vectors: '#ff9d6b', books: '#c97b4d', tongue: '#d5a1ff', messages: '#9fd0ff', answers: '#6fe0a0' };
 
 // ---- the sealed numbers --------------------------------------------------------------------------------------------------------------
+// the checks of a claim that missed their bar, each as the number against the bar
+function missed(id) {
+  const c = CLAIMS.CLAIMS.find((x) => x.id === id);
+  if (!c || !S.run) return [];
+  return c.checks.filter((k) => !CLAIMS.holds(CLAIMS.value(S.run, k), k.op, k.bar)).map((k) => { const v = CLAIMS.value(S.run, k); return `${k.a}${k.b ? ' vs ' + k.b : ''} = ${Number.isFinite(v) ? Number(v.toFixed(4)) : 'missing'}, the bar is ${k.op} ${k.bar}`; });
+}
 function render() {
   S.verdicts = CLAIMS.verdicts(S.run);
   const rc = CLAIMS.receipts(S.run);
   $('receipts').innerHTML = rc.length ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="data/run.json">the recorded run</a></div>`).join('') : SEALING;
-  $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.bar)}</span></div><div class="rs">${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">failed, kept</span>' : SEALING}<small>${esc(v.result)}</small></div></div>`).join('');
+  $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.bar)}</span></div><div class="rs">${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">failed, kept</span>' : SEALING}<small>${v.pass === false ? esc(missed(v.id).join(' · ')) : v.pass === true ? `${CLAIMS.CLAIMS.find((x) => x.id === v.id).checks.length} checks, every one met` : esc(v.result)}</small></div></div>`).join('');
   const n = (p) => S.verdicts.filter((v) => v.pass === p).length;
   $('facet').innerHTML = S.run ? `${n(true)} claims passed · ${n(false)} failed and kept · point at a face` : 'Sealing now · the gold faces are its claims';
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (S.verdicts[i] ? (S.verdicts[i].pass === true ? 1 : S.verdicts[i].pass === false ? 3 : 2) : 0)));
@@ -28,7 +34,7 @@ function layerTable(run) {
   if (!run || !run.layers) return SEALING;
   const L = run.layers, order = KEYS.concat(['notes', 'meta']), NAME = { ...LAYER_NAME, notes: 'your notes (LIGHT)', meta: 'bookkeeping (LIGHT)' };
   const how = { weights: 'int8 blocks (FemtoLLM tier)', state: 'int8 blocks', tiny: 'FMT1 femto + int8 learning state', big: 'FMT2 femto (kept on the phone)', planner: 'int8 blocks (dropped on the node)', vectors: '768 numbers → 12 bytes', books: 'int8 codebooks', tongue: 'the table both ends hold', messages: 'words → the dot-cube tongue', answers: 'pretty JSON → named template', notes: 'LIGHT, lossless', meta: 'LIGHT, lossless' };
-  const row = (k) => `<tr><td>${NAME[k]}</td><td>${how[k]}</td><td>${kb(L.laptop[k])}</td><td>${kb(L.phone[k])}</td><td>${L.phone[k] ? times(L.laptop[k] / L.phone[k]) : '—'}</td><td>${kb(L.node[k])}</td><td>${L.node[k] ? times(L.laptop[k] / L.node[k]) : '—'}</td></tr>`;
+  const row = (k) => `<tr><td>${NAME[k]}</td><td>${how[k]}</td><td>${kb(L.laptop[k])}</td><td>${kb(L.phone[k])}</td><td>${L.phone[k] && L.laptop[k] ? times(L.laptop[k] / L.phone[k]) : '—'}</td><td>${kb(L.node[k])}</td><td>${L.node[k] && L.laptop[k] ? times(L.laptop[k] / L.node[k]) : '—'}</td></tr>`;
   const tot = (r, ks) => ks.reduce((s, k) => s + (L[r][k] || 0), 0), rr = run.rungs;
   return `<div class="tablewrap"><table class="t"><thead><tr><th>layer</th><th>how it is cut</th><th>laptop</th><th>phone</th><th>×</th><th>tiny node</th><th>×</th></tr></thead><tbody>${order.map(row).join('')}<tr class="tot"><td><b>mind, memory, messages</b></td><td></td><td><b>${kb(tot('laptop', KEYS))}</b></td><td><b>${kb(tot('phone', KEYS))}</b></td><td><b>${times(rr.phone.mult)}</b></td><td><b>${kb(tot('node', KEYS))}</b></td><td><b>${times(rr.node.mult)}</b></td></tr><tr class="tot"><td><b>with your notes</b></td><td></td><td><b>${kb(tot('laptop', order))}</b></td><td><b>${kb(tot('phone', order))}</b></td><td><b>${times(rr.phone.multAll)}</b></td><td><b>${kb(tot('node', order))}</b></td><td><b>${times(rr.node.multAll)}</b></td></tr></tbody></table></div>`;
 }
@@ -54,7 +60,7 @@ function extras() {
   bind('meshBytes', k3 ? `${k3.rows[k3.rows.length - 1].tongueBytesPerMsg.toFixed(1)} bytes` : 'about two bytes');
   bind('netFull', r && r.k4 ? `${r.k4.netCalls} (measured over ${r.k4.actions} actions on the live page)` : 'none');
   const reds = S.verdicts.filter((v) => v.pass === false);
-  $('limitBox').innerHTML = !r ? SEALING : reds.length ? `<p><b>${reds.length} claim${reds.length > 1 ? 's' : ''} failed in the sealed run and ${reds.length > 1 ? 'are' : 'is'} kept in red:</b></p><ul class="plain">${reds.map((v) => `<li><b>${v.id} ${esc(v.name)}.</b> ${esc(v.result)}. ${esc(CAUSES[v.id] || '')}</li>`).join('')}</ul>` : '<p>Every claim passed in the sealed run. The limits below are the choices the build makes.</p>';
+  $('limitBox').innerHTML = !r ? SEALING : reds.length ? `<p><b>${reds.length} claim${reds.length > 1 ? 's' : ''} failed in the sealed run and ${reds.length > 1 ? 'are' : 'is'} kept in red:</b></p><ul class="plain">${reds.map((v) => `<li><b>${v.id} ${esc(v.name)}.</b> Missed: ${esc(missed(v.id).join(' · '))}. ${esc(CAUSES[v.id] || '')}</li>`).join('')}</ul>` : '<p>Every claim passed in the sealed run. The limits below are the choices the build makes.</p>';
   const calc = () => {
     const m = +$('cMonthly').value || 0, p = +$('cPrice').value || 0, now = m * p;
     const esc = r && r.k2 && r.k2.rungs.laptop.route ? r.k2.rungs.laptop.route.escalated : null;
@@ -140,7 +146,7 @@ function renderRung() {
   const gainRel = qL.gain ? q.gain / qL.gain : null;
   el.innerHTML = `<p class="what">${WHAT[r]}</p>${head}${stackBar(R.layers, base)}
   <div class="chips">${chip('finds the note from a few of its words', q.cues, r === 'laptop' ? null : qL.cues)}${chip('says “not in my memory” when it should', q.refuses, r === 'laptop' ? null : qL.refuses)}${chip('quotes your notes word for word', q.grounded, null)}${chip('names the topic of notes it has not seen', q.route, r === 'laptop' ? null : qL.route)}${chip('memory help on unseen notes, of the laptop\'s', r === 'laptop' ? 1 : gainRel, null)}${r === 'laptop' ? '' : chip('vector search: the same nearest notes', q.vectors, null)}</div>
-  <p class="out">${r === 'laptop' ? `Measured on your ${fmt(S.info.notes)} notes and the ${S.info.held} it held back.` : r === 'node' ? `The file is ${kb(R.file)}; the FemtoLLM budget is 4 MB. The big node and the planner are left behind: that is the whole cost in the second chip.` : `The file is ${kb(R.file)}. The planner picks the same first move as the laptop on ${pct(S.info.planner.same)} of questions.`}</p>`;
+  <p class="out">${r === 'laptop' ? `Measured on your ${fmt(S.info.notes)} notes and the ${S.info.held} it held back.` : r === 'node' ? `The file is ${kb(R.file)}; the FemtoLLM budget is 4 MB. The big node and the planner are left behind: that is the whole cost in the second chip.` : `The file is ${kb(R.file)}. The planner picks the same first move as the laptop on ${pct(S.info.planner.same)} of questions.`}${r !== 'laptop' && S.run && S.run.rungs && S.info.notes < 250 ? ` The memory vectors' books are a fixed cost, so a small set of notes shrinks less: on the sealed books (${fmt(S.run.corpus.backlog)} notes) this rung is ${times(S.run.rungs[r].mult)} smaller.` : ''}</p>`;
 }
 async function runMesh(N) {
   S.meshN = N; $('rungCard').innerHTML = `<p class="what">${WHAT.mesh}</p><p class="out">Dealing your notes to ${N} nodes and putting the questions to them…</p>`;
@@ -179,7 +185,7 @@ async function doAsk() {
     if (!S.mesh) { await runMesh(S.meshN); }
     const o = await guarded('Ask', () => call('meshAsk', { N: S.meshN, text }));
     if (!o) return; if (o.error) { say(o.error); return; }
-    $('answer').innerHTML = o.refused ? `<div class="big">That is not in my memory.</div><div class="mini">every node held back: ${o.nodes.length} messages, ${o.bytes} bytes in all</div>` : `<div class="big">“${esc(o.quote)}”</div><div class="mini">node ${o.winner} held it · topic ${esc(o.topic)} · ${o.nodes.length} replies, ${o.bytes} bytes in all</div>`;
+    $('answer').innerHTML = o.refused ? `<div class="big">That is not in my memory.</div><div class="mini">every node held back: ${o.nodes.length} messages, ${o.bytes} bytes in all</div>` : `<div class="quote">“${esc(o.quote)}”</div><div class="mini">node ${o.winner} held it · topic ${esc(o.topic)} · ${o.nodes.length} replies, ${o.bytes} bytes in all</div>`;
     $('route').innerHTML = o.nodes.slice(0, 12).map((n) => `<div class="rt"><span class="nd${n.i === o.winner ? ' big' : ''}">node ${n.i}</span> ${esc(n.said)} · ${esc(n.sure)} · <code>${esc(n.hex)}</code> (${n.bytes} B)</div>`).join('') + (o.nodes.length > 12 ? `<div class="rt">… and ${o.nodes.length - 12} more</div>` : '');
     return;
   }
@@ -187,7 +193,7 @@ async function doAsk() {
   const o = await guarded('Ask', () => call('ask', { text, rung }));
   if (!o) return; if (o.error) { say(o.error); return; }
   S.last = { text, o }; $('bByok').disabled = false;
-  $('answer').innerHTML = o.refused ? `<div class="big">${esc(o.answer)}</div><div class="mini">no note covers enough of those words${o.topic ? ` · the nearest topic is ${esc(o.topic)}` : ''}</div>` : `<div class="big">${esc(o.answer)}</div><div class="mini">a sentence of your note, word for word · topic ${esc(o.topic)} · ${pct(o.p)} sure · ${o.escalated ? 'the small node was unsure, so the big node answered' : 'the small node answered alone'}</div>`;
+  $('answer').innerHTML = o.refused ? `<div class="big">${esc(o.answer)}</div><div class="mini">no note covers enough of those words${o.topic ? ` · the nearest topic is ${esc(o.topic)}` : ''}</div>` : `<div class="quote">${esc(o.answer)}</div><div class="mini">a sentence of your note, word for word · topic ${esc(o.topic)} · ${pct(o.p)} sure · ${o.escalated ? 'the small node was unsure, so the big node answered' : 'the small node answered alone'}</div>`;
   const b = o.bytes;
   $('route').innerHTML = `<div class="rt"><span class="nd">${esc(o.rung)}</span> the answer record: <b>${b.json} B</b> as JSON, <b>${b.template} B</b> by name${b.hex ? ` <code>${esc(b.hex)}</code>` : ''}</div>${b.tongue ? `<div class="rt"><span class="nd big">tongue</span> the routing message: <b>${b.tongue} B</b> <code>${esc(b.tongueHex)}</code> against <b>${b.words} B</b> in words</div>` : `<div class="rt"><span class="nd">words</span> the routing message: <b>${b.words} B</b> in words</div>`}`;
 }
