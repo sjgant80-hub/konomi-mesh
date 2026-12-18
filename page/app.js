@@ -64,7 +64,7 @@ function extras() {
   const calc = () => {
     const m = +$('cMonthly').value || 0, p = +$('cPrice').value || 0, now = m * p;
     const esc = r && r.k2 && r.k2.rungs.laptop.route ? r.k2.rungs.laptop.route.escalated : null;
-    $('cOut').innerHTML = esc == null ? SEALING : `Today: <b>${fmt(Math.round(now))}</b> a month. The mind answers on the device, and quotes your notes without a model at all; only the <b>${pct(esc)}</b> of questions the small node is unsure about would go to a bigger one: <b>${fmt(Math.round(now * esc))}</b>. Left over: <b>${fmt(Math.round(now - now * esc))}</b> a month.`;
+    $('cOut').innerHTML = esc == null ? SEALING : `Today: <b>${fmt(Math.round(now))}</b> a month. The mind answers on the device, and quotes your notes without a model at all; only the <b>${pct(esc)}</b> of questions the small node is unsure about would go to a bigger one: <b>${fmt(Math.round(now * esc))}</b>. Saved: <b>${fmt(Math.round(now - now * esc))}</b> a month.`;
   };
   calc(); $('cMonthly').addEventListener('input', calc); $('cPrice').addEventListener('input', calc);
 }

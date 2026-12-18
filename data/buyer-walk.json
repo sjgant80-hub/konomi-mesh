@@ -1,0 +1,42 @@
+{
+ "date": "2026-12-18",
+ "how": "Kar opened the live page cold as each reader, in the browser pane (a desktop width and a 375-pixel phone), pressed every button that reader would press, read what that reader would read, and wrote down what was missing. The readers are played by Kar, not by people; what they found was fixed and the page read again.",
+ "readers": [
+  {
+   "who": "A chief executive",
+   "looked": "what it is in a sentence, whether it works, whether data leaves",
+   "missing": "the first screen did not say that nothing leaves the device; the product started below a tall headline",
+   "changed": "the headline sentence ends \"Nothing leaves your device.\"; a smaller headline brings the working mind up the first screen"
+  },
+  {
+   "who": "A finance lead",
+   "looked": "what it saves, whether there is a fee",
+   "missing": "the saving line read \"Left over\", which could mean anything; the no-fee fact sat in another table",
+   "changed": "the line says \"Saved\" and what it counts; the licence is stated in the finance row of the brochure"
+  },
+  {
+   "who": "An operations lead",
+   "looked": "how to roll it out, how a site is updated",
+   "missing": "no step for updating a device",
+   "changed": "the adoption list has an Updating step: build again, replace the file"
+  },
+  {
+   "who": "A security lead",
+   "looked": "network calls, a changed file, supply chain, what the memory was trained on",
+   "missing": "the page never said what the memory layer was trained on; a flipped byte in an exported file was refused when tried, and the call counter stayed at zero",
+   "changed": "the blueprint says the memory starts from weights trained on public-domain books only and that the reader's notes train nothing anywhere else"
+  },
+  {
+   "who": "A support-team lead, not technical",
+   "looked": "paste notes, ask, what happens when it does not know",
+   "missing": "the red claim printed fifteen lines of field names; the quotation filled the answer box in huge type",
+   "changed": "a failed claim lists only the checks that missed, with the number and the bar; a quotation is set as a quotation"
+  },
+  {
+   "who": "A field engineer on a phone",
+   "looked": "does it fit the screen, can a thumb hit it, how big is the file, how long is the build",
+   "missing": "the receipts ran 40 pixels past the screen edge, one control was 17 pixels tall, the page did not say the build takes minutes",
+   "changed": "the receipts wrap, every control is at least 44 pixels (measured: 31 controls, smallest 44), no sideways scroll, and the limits state the build time and the 40,000-character read"
+  }
+ ]
+}
