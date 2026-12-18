@@ -8,6 +8,7 @@ import { probe } from '../src/memory.mjs';
 import { newWorld } from '../src/plan.mjs';
 import { mind } from './fixture.mjs';
 
+const same = (a, b) => !!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]);
 const { mind: full, items } = mind();
 const pq = buildStore(items, { mode: 'pq', k: 16, iters: 3, seed: 1 }), fl = buildStore(items, { mode: 'full' });
 
@@ -49,30 +50,30 @@ test('layersFull: the mind as it is, layer by layer, in bytes', () => {
   assert.equal(sumBytes({ a: 1, b: 2 }), 3);
 });
 test('descend: refused for a rung that is not compressed, a mind that has read nothing, or a store that is not pq', () => {
-  assert.equal(descend(full, 'laptop', { store: pq }), null); assert.equal(descend(full, 'tablet', { store: pq }), null);
-  assert.equal(descend(full, 'node', { store: fl }), null); assert.equal(descend(full, 'node', {}), null); assert.equal(descend(full, 'node'), null);
-  assert.equal(descend(null, 'node', { store: pq }), null);
-  assert.equal(descend({ ...full, mem: { ...full.mem, snap: null } }, 'node', { store: pq }), null);
+  assert.ok(descend(full, 'laptop', { store: pq }) === null); assert.ok(descend(full, 'tablet', { store: pq }) === null);
+  assert.ok(descend(full, 'node', { store: fl }) === null); assert.ok(descend(full, 'node', {}) === null); assert.ok(descend(full, 'node') === null);
+  assert.ok(descend(null, 'node', { store: pq }) === null);
+  assert.ok(descend({ ...full, mem: { ...full.mem, snap: null } }, 'node', { store: pq }) === null);
   const d = descend(full, 'phone', { store: pq });
-  assert.equal(d.rung, RUNGS.phone); assert.equal(d.art.rung, 'phone'); assert.equal(d.art.store.k, 16); assert.equal(d.art.tongue, null);
+  assert.equal(d.rung, RUNGS.phone); assert.equal(d.art.rung, 'phone'); assert.equal(d.art.store.k, 16); assert.ok(d.art.tongue === null);
 });
 test('thaw: the artifact comes back as the weave\'s own mind: same topics, same read notes, a memory that carries, a small node that answers the same', () => {
   const art = descend(full, 'node', { store: pq }).art, m = thaw(art);
   assert.deepEqual(m.topics, full.topics); assert.equal(m.items.length, 24); assert.deepEqual(m.readIds, full.readIds); assert.equal(m.mem.chars, full.mem.chars);
-  assert.equal(m.big, null); assert.equal(m.world, null);
+  assert.ok(m.big === null); assert.ok(m.world === null);
   const q = 'The granite was seen again at dawn';
   const a = mindAsk(m, q, { force: 'tiny' }), b = mindAsk(full, q, { force: 'tiny' });
   assert.equal(a.topic, b.topic); assert.ok(Math.abs(a.p - b.p) < 0.02);
   const pa = probe(m.mem, q, 'carried'), pb = probe(full.mem, q, 'carried');
   assert.ok(Math.abs(pa.bits - pb.bits) < 0.05); assert.ok(pa.bits < probe(m.mem, q, 'fresh').bits);
-  assert.equal(thaw(null), null); assert.equal(thaw({}), null);
-  assert.equal(thaw({ ...art, tiny: { ...art.tiny, bytes: new Uint8Array(3) } }), null);
+  assert.ok(thaw(null) === null); assert.ok(thaw({}) === null);
+  assert.ok(thaw({ ...art, tiny: { ...art.tiny, bytes: new Uint8Array(3) } }) === null);
 });
 test('thaw: a phone mind carries its big node; the small node can keep learning from a note it reads', () => {
   const rich = { ...full, big: null }; mindAsk(rich, 'coral', { force: 'big' });
   const m = thaw(descend(rich, 'phone', { store: pq }).art);
-  assert.deepEqual(Array.from(m.big.bytes), Array.from(rich.big.bytes));
-  assert.equal(thaw({ ...descend(rich, 'phone', { store: pq }).art, big: new Uint8Array(3) }), null);
+  assert.ok(same(m.big.bytes, rich.big.bytes));
+  assert.ok(thaw({ ...descend(rich, 'phone', { store: pq }).art, big: new Uint8Array(3) }) === null);
   const before = m.tiny.W.slice();
   m.items.push({ id: 24, topic: 1, text: 'A shepherd drove the granite flock across the meadow ridge.', source: 'Hill' });
   const r = m.mem.chars;
@@ -82,7 +83,7 @@ test('thaw: a phone mind carries its big node; the small node can keep learning 
 test('thawStore: the store is the codes the artifact holds, not worked out again', () => {
   const art = descend(full, 'node', { store: pq }).art, st = thawStore(art);
   assert.equal(st.codes, art.store.codes); assert.equal(st.n, 24); assert.equal(st.mode, 'pq');
-  assert.equal(thawStore(null), null); assert.equal(thawStore({}), null);
+  assert.ok(thawStore(null) === null); assert.ok(thawStore({}) === null);
 });
 test('session: the same traffic costs far less by name and in the tongue', () => {
   const reg = registry([answerTemplate(3, 24)]), rec = { rung: 'node', topic: 1, sure: 'likely', escalated: false, refused: false, note: 5, coverage: 80, cost: 'tiny' };
@@ -94,18 +95,18 @@ test('session: the same traffic costs far less by name and in the tongue', () =>
 
 test('descend refuses, one reason at a time', () => {
   const ok = { store: pq };
-  assert.notEqual(descend(full, 'node', ok), null);
-  assert.equal(descend({ ...full, mem: null }, 'node', ok), null); assert.equal(descend({ ...full, mem: { ...full.mem, snap: null } }, 'node', ok), null);
-  assert.equal(descend({ ...full, mem: { ...full.mem, model: { ...full.mem.model, P: null } } }, 'node', ok), null);
-  assert.equal(descend({ ...full, mem: { ...full.mem, snap: { ...full.mem.snap, M1: Float32Array.of(NaN) } } }, 'node', ok), null);
-  assert.equal(descend({ ...full, tiny: { ...full.tiny, W: new Float64Array(3) } }, 'node', ok), null);
-  assert.equal(descend(full, 'node', { store: { ...pq, mode: 'full' } }), null);
+  assert.ok(descend(full, 'node', ok) !== null);
+  assert.ok(descend({ ...full, mem: null }, 'node', ok) === null); assert.ok(descend({ ...full, mem: { ...full.mem, snap: null } }, 'node', ok) === null);
+  assert.ok(descend({ ...full, mem: { ...full.mem, model: { ...full.mem.model, P: null } } }, 'node', ok) === null);
+  assert.ok(descend({ ...full, mem: { ...full.mem, snap: { ...full.mem.snap, M1: Float32Array.of(NaN) } } }, 'node', ok) === null);
+  assert.ok(descend({ ...full, tiny: { ...full.tiny, W: new Float64Array(3) } }, 'node', ok) === null);
+  assert.ok(descend(full, 'node', { store: { ...pq, mode: 'full' } }) === null);
 });
 test('thaw refuses, one reason at a time; the model keeps its window; the learning state is never below its floor', () => {
   const art = descend(full, 'node', { store: pq }).art;
-  assert.equal(thaw({ ...art, mem: { ...art.mem, params: { E: { p: null } } } }), null);
-  assert.equal(thaw({ ...art, mem: { ...art.mem, state: { ...art.mem.state, M1: null } } }), null);
-  assert.equal(thaw({ ...art, tiny: { ...art.tiny, sqrtG: null } }), null);
+  assert.ok(thaw({ ...art, mem: { ...art.mem, params: { E: { p: null } } } }) === null);
+  assert.ok(thaw({ ...art, mem: { ...art.mem, state: { ...art.mem.state, M1: null } } }) === null);
+  assert.ok(thaw({ ...art, tiny: { ...art.tiny, sqrtG: null } }) === null);
   assert.equal(thaw({ ...art, mem: { ...art.mem, cfg: { ...art.mem.cfg, window: null } } }).mem.model.cfg.window, Infinity);
   assert.equal(thaw({ ...art, mem: { ...art.mem, cfg: { ...art.mem.cfg, window: 100 } } }).mem.model.cfg.window, 100);
   const m = thaw(art);
@@ -113,8 +114,8 @@ test('thaw refuses, one reason at a time; the model keeps its window; the learni
   assert.equal(m.tiny.seen, full.tiny.seen); assert.deepEqual(Array.from(m.tiny.Gb), Array.from(full.tiny.Gb.map(Math.fround)));
   const rich = { ...full, big: null, world: newWorld(2) }; mindAsk(rich, 'coral', { force: 'big' });
   const p = descend(rich, 'phone', { store: pq }).art;
-  assert.equal(thaw({ ...p, world: p.world.slice(0, 2) }), null);
-  assert.equal(thaw({ ...p, world: [{ ...p.world[0], W: null }, p.world[1], p.world[2]] }), null);
-  assert.equal(thaw({ ...p, world: [p.world[0], { ...p.world[1], b: null }, p.world[2]] }), null);
-  assert.notEqual(thaw(p), null);
+  assert.ok(thaw({ ...p, world: p.world.slice(0, 2) }) === null);
+  assert.ok(thaw({ ...p, world: [{ ...p.world[0], W: null }, p.world[1], p.world[2]] }) === null);
+  assert.ok(thaw({ ...p, world: [p.world[0], { ...p.world[1], b: null }, p.world[2]] }) === null);
+  assert.ok(thaw(p) !== null);
 });
