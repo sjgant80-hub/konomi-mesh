@@ -42,9 +42,13 @@ function traceTable(run) {
   if (!run || !run.trace) return SEALING;
   return `<div class="tablewrap"><table class="t"><thead><tr><th>question</th><th>laptop answers</th><th>tiny node answers</th><th>the answer record</th></tr></thead><tbody>${run.trace.map((t) => `<tr><td><code>${esc(t.q)}</code></td><td>${esc(t.laptop)}</td><td>${esc(t.node)}</td><td>${t.jsonBytes} B as JSON → ${t.templateBytes} B by name <code>${esc(t.hex)}</code></td></tr>`).join('')}</tbody></table></div>`;
 }
+function walkTable(w) {
+  if (!w || !Array.isArray(w.readers)) return SEALING;
+  return `<p>${esc(w.how)}</p><div class="tablewrap"><table class="t"><thead><tr><th>reader</th><th>looked for</th><th>found missing</th><th>what changed</th></tr></thead><tbody>${w.readers.map((x) => `<tr><td>${esc(x.who)}</td><td>${esc(x.looked)}</td><td>${esc(x.missing)}</td><td>${esc(x.changed)}</td></tr>`).join('')}</tbody></table></div>`;
+}
 function extras() {
   const r = S.run, rr = r && r.rungs, k3 = r && r.k3;
-  bind('layerTable', layerTable(r)); bind('meshTable', meshTable(r)); bind('traceBox', traceTable(r));
+  bind('walkBox', walkTable(DATA.walk)); bind('layerTable', layerTable(r)); bind('meshTable', meshTable(r)); bind('traceBox', traceTable(r));
   bind('multPhone', rr ? times(rr.phone.mult) : 'several times'); bind('multNode', rr ? times(rr.node.mult) : 'many times');
   bind('nodeFile', rr ? kb(rr.node.file) : 'a few hundred kilobytes'); bind('phoneFile', rr ? kb(rr.phone.file) : 'half a megabyte');
   bind('meshBytes', k3 ? `${k3.rows[k3.rows.length - 1].tongueBytesPerMsg.toFixed(1)} bytes` : 'about two bytes');
@@ -52,13 +56,17 @@ function extras() {
   const reds = S.verdicts.filter((v) => v.pass === false);
   $('limitBox').innerHTML = !r ? SEALING : reds.length ? `<p><b>${reds.length} claim${reds.length > 1 ? 's' : ''} failed in the sealed run and ${reds.length > 1 ? 'are' : 'is'} kept in red:</b></p><ul class="plain">${reds.map((v) => `<li><b>${v.id} ${esc(v.name)}.</b> ${esc(v.result)}. ${esc(CAUSES[v.id] || '')}</li>`).join('')}</ul>` : '<p>Every claim passed in the sealed run. The limits below are the choices the build makes.</p>';
   const calc = () => {
-    const m = +$('cMonthly').value || 0, p = +$('cPrice').value || 0, share = r && r.k2 ? 1 - 0 : 1, now = m * p;
-    const esc2 = r && r.k2 && r.k2.rungs.laptop.route ? r.k2.rungs.laptop.route.escalated : null;
-    $('cOut').innerHTML = esc2 == null ? SEALING : `Today: <b>${fmt(Math.round(now))}</b> a month. The mind answers on the device; only the <b>${pct(esc2)}</b> of questions it is unsure about would go to a bigger model: <b>${fmt(Math.round(now * esc2 * share))}</b>. Saving: <b>${fmt(Math.round(now - now * esc2 * share))}</b> a month.`;
+    const m = +$('cMonthly').value || 0, p = +$('cPrice').value || 0, now = m * p;
+    const esc = r && r.k2 && r.k2.rungs.laptop.route ? r.k2.rungs.laptop.route.escalated : null;
+    $('cOut').innerHTML = esc == null ? SEALING : `Today: <b>${fmt(Math.round(now))}</b> a month. The mind answers on the device, and quotes your notes without a model at all; only the <b>${pct(esc)}</b> of questions the small node is unsure about would go to a bigger one: <b>${fmt(Math.round(now * esc))}</b>. Left over: <b>${fmt(Math.round(now - now * esc))}</b> a month.`;
   };
   calc(); $('cMonthly').addEventListener('input', calc); $('cPrice').addEventListener('input', calc);
 }
-const CAUSES = { K1: '', K2: '', K3: '', K4: '' };
+// the named cause of each claim that can be red: said once, shown beside the red
+const CAUSES = {
+  K2: 'Two checks fell short. (1) After the file is read back and three more notes are read, the memory\'s extra help is 0.079% of its reading cost on the phone mind and 0.076% on the laptop mind: the smaller mind adapts as much as the full one (1.04 times), but the bar was an absolute number set on development books where the weave\'s own gain was larger. The next round bars it against the laptop\'s own gain. (2) With the word index switched off, the tiny node\'s 64-word memory vectors find the right note 44.4 points less often than the full vectors, against a bar of 43.75. The whole turn, which also reads the words, loses 0.6 points. The next round gives the node 128-word books, about 50 KB more, and a second-stage re-rank.',
+  K4: 'This is measured on the live page in the browser pane at a phone viewport.',
+};
 function rejudge() {
   const again = CLAIMS.verdicts(S.run);
   $('rejudgeOut').innerHTML = S.run ? `<span class="pass">Judged again here.</span> ${again.map((v) => `${v.id} ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL' : 'pending'}`).join(', ')}` : 'There is no recorded run yet, so there is nothing to judge.';
