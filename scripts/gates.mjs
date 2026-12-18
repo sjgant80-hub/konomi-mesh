@@ -51,7 +51,10 @@ const files = Object.fromEntries(Object.entries(committed.files).filter(([f]) =>
 let bad = 0;
 for (const [file, tests, ms] of GATED) {
   if (only && only !== file) continue;
-  const r = spawnSync(process.execPath, [witness, 'mutate', file, '--cap', '100000', '--timeout', String(ms || 120000), '--test', 'node', '--test', ...tests], { encoding: 'utf8', maxBuffer: 64 << 20 });
+  // on Linux the test run is wrapped in GNU timeout, which kills the whole process group: a mutant that loops without end leaves its test child alive when only the
+  // runner above it is killed, and the child holds the pipe the gate is waiting on
+  const wrap = process.platform === 'win32' ? [] : ['timeout', '-s', 'KILL', String(Math.ceil((ms || 120000) / 1000) + 2)];
+  const r = spawnSync(process.execPath, [witness, 'mutate', file, '--cap', '100000', '--timeout', String(ms || 120000), '--test', ...wrap, 'node', '--test', ...tests], { encoding: 'utf8', maxBuffer: 64 << 20 });
   const out = r.stdout || '';
   let j = null;
   try { j = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch { j = null; }
